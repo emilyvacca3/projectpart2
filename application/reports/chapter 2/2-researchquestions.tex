@@ -1,56 +1,43 @@
-\documentclass[12pt,a4paper]{article}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage{amsmath}
-\usepackage{graphicx}
-\usepackage{geometry}
-\usepackage{hyperref}
-\usepackage{amssymb}
-\geometry{margin=2.5cm}
-\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue}
-
-\begin{document}
+\chapter{Research Questions}
 
 \section{Main Research question}
-A potential main research question could be \\
+A potential main research question could be:
 \begin{quote}
-    What distance can we depend on a bus to cover on a single charge depending on known and unknown conditions? \\
+    What distance can we depend on a bus to cover on a single charge depending on known and unknown conditions?
 \end{quote}
 
-The subquestions are;
+The subquestions are:
 \begin{quote}
-    What are the known and unknown conditions that affect the distance a bus can cover on a single charge? \\
+    What are the known and unknown conditions that affect the distance a bus can cover on a single charge?
 \end{quote}
 
-\begin{paragraph}
-    To answer this question, we first investigate what are the conditions that affect the distance a bus can cover on a single charge. We then investigate how these conditions can be measured and quantified. Finally, we investigate how these conditions can be used to predict the distance a bus can cover on a single charge.
-    According to the slides, the conditions that affect the distance a bus can cover on a single charge are: \\
-    \begin{itemize}
-        \item The bus's aerodynamic drag coefficient
-        \item The bus's rolling resistance coefficient
-        \item The bus's motor efficiency 
-        \item The bus's battery capacity $\checkmark$
-        \item The bus's payload $\checkmark$
-        \item The bus's speed $\checkmark$
-        \item The bus's acceleration 
-        \item The bus's deceleration 
-        \item The bus's route $\checkmark$
-        \item The bus's weather conditions $\checkmark$
-    \end{itemize} \\
-    To investigate what is known and unknown, we first look at the initial provided data. In the initial data, the payload of the passengers is explicitly provided. The wind speed and the wind direction in reference to the bus's direction. To find further conditions we use the specs of the bus from LECTURA Specs. The bus's weight without passengers is 
-    29,000 kg. The engine is 1DB2022 with max power of 240 kW. The total battery packs' max energy level is 310 kWh. The rated power at 1500 rpm is 210 kW. This can help us find the bus's motor efficiency. 
-\begin{quote}
-what are the minimum significant values we can use to calculate the aerodynamic drag coefficient and rolling resistance coefficient without losing noticeable accuracy? \\
-\end{quote}
+To answer this question, we first investigate what conditions affect the distance a bus can cover on a single charge. We then investigate how these conditions can be measured and quantified. Finally, we investigate how these conditions can be used to predict the distance a bus can cover on a single charge.
 
-% How Does CAN data cleaning, motor efficiency mapping (n(n,T)) and elevation outlier filtering affect the reliability of estimating rolling resistance and aerodynamic drag coefficients for an electric city bus? \\
+According to the project information, the conditions that affect the distance a bus can cover on a single charge are:
+\begin{itemize}
+    \item The bus's aerodynamic drag coefficient
+    \item The bus's rolling resistance coefficient
+    \item The bus's motor efficiency
+    \item The bus's battery capacity $\checkmark$
+    \item The bus's payload $\checkmark$
+    \item The bus's speed $\checkmark$
+    \item The bus's acceleration
+    \item The bus's deceleration
+    \item The bus's route $\checkmark$
+    \item The bus's weather conditions $\checkmark$
+\end{itemize}
+
+To investigate what is known and unknown, we first look at the initial provided data. In the initial data, the payload of the passengers is explicitly provided, as are the wind speed and wind direction relative to the bus's direction. To find further conditions, we use the specifications of the bus from LECTURA Specs. The bus's weight without passengers is 29,000 kg. The engine is a 1DB2022 with a maximum power of 240 kW. The total battery packs' maximum energy level is 310 kWh. The rated power at 1500 rpm is 210 kW. This can help us find the bus's motor efficiency.
+
+\begin{quote}
+What are the minimum significant values we can use to calculate the aerodynamic drag coefficient and rolling resistance coefficient without losing noticeable accuracy?
+\end{quote}
 
 \begin{quote}
     What bus frequency is the most energy efficient for a given route and number of passengers in demand?
 \end{quote}
+
 \begin{thebibliography}{9}
     \bibitem{LECTURA}
-    LECTURA Specs. (n.d.). VDL Buses Citea SLFA-181 (2019 - 2026) bus specs & dimensions. Retrieved November 25, 2026, from https://www.lectura-specs.com/en/model/transportation/bus-and-coaches-intercity-buses-vdl-buses/citea-slfa-181-11732895
+    LECTURA Specs. (n.d.). VDL Buses Citea SLFA-181 (2019--2026) bus specs and dimensions. Retrieved November 25, 2026, from \url{https://www.lectura-specs.com/en/model/transportation/bus-and-coaches-intercity-buses-vdl-buses/citea-slfa-181-11732895}
 \end{thebibliography}
-
-\end{document}
