@@ -2,7 +2,11 @@ clear all; close all; clc
 
 disp(pwd)
 
-gendetailedmap = false %do not set to true. Your pc will run forever.
+%% Settings
+gendetailedmap = true %do not set to true. Your pc will run forever.
+zeroSpeed = 0.01;
+minStop = 5; % how many seconds a bus should not be moving in order to count as a stop
+
 
 function importCache(filename, variableName, fileExtension, refreshFiles)
 
@@ -37,10 +41,14 @@ end
 
 
 importCache("data_project_05", "data")
+dataSize = round(height(data) / minStop);
 latitude = data.gps_0;
 longitude = data.gps_1;
 speed = data.WheelBasedVehicleSpeed; % speed in m/s
 totalDist = data.HighResolutionTotalVehicleDistance; % distance in m (?)
+isStopped = abs(speed) < zeroSpeed; % change based on error of speed 
+% this gives a list of all rows that either are false or true based on
+% whether it matches the speed cutoff
 
 importCache("busstopssimple", "stops");
 stopLatitude = stops.stop_lat;
@@ -49,49 +57,65 @@ stopLongitude = stops.stop_lon;
 importCache('busspecs', "busspecs");
 buslength = busspecs.value(1);
 
-
-isStopped = abs(speed) < 0.2; % change based on error of speed 
-% this gives a list of all rows that either are false or true based on
-% whether it matches the speed cutoff
-minStop = 5; % how many seconds a bus should not be moving in order to count as a stop
-
 count = 0;
-stopLat = [];
-stopLon = [];
+stopLat = zeros(dataSize);
+stopLon = zeros(dataSize);
+maxStopDistance = 0;
+stopDistance = 0;
 
 %I want to check which bus stops the bus runs by. 
 % I saw that the bus does not stop at every bus stop. 
 % Do we do this per stopped bus stop + manual?
+
+stopCount = 0;
 for i = 1:numel(isStopped)
     if isStopped(i)
         count = count + 1; % if it's true (speed is low enough), increase seconds being still by 1
     else
-        if count>= minStop 
+        if count>= minStop
+            stopCount = stopCount + 1;
             idx = (i-count):(i-1); % rows of the run that ended
-            stopLat(end+1) = mean(latitude(idx)); % just take the average from that range while it was stopped
-            stopLon(end+1) = mean(longitude(idx));
+            stopLat(stopCount) = mean(latitude(idx)); % just take the average from that range while it was stopped
+            stopLon(stopCount) = mean(longitude(idx));
+            if stopCount > 1
+                stopDistance = deg2km(distance(stopLat(stopCount), stopLon(stopCount), stopLat(stopCount-1), stopLon(stopCount-1)), "earth");
+                if maxStopDistance < stopDistance
+                    maxStopDistance = stopDistance;
+                end
+            end
         end
     count = 0;
     end
 end
 
-onRouteStopsLat = [];
-onRouteStopsLon = [];
+stopLat = nonzeros(stopLat);
+stopLon = nonzeros(stopLon);
 
-if gendetailedmap;
-    for i = 1:3:numel(isStopped);
-        for j = 1:numel(stopLatitude);
-            if 1000*deg2km(distance(stopLatitude(j), stopLongitude(j), latitude(i), longitude(i)), "earth") < 6
-                onRouteStopsLat(end+1) = stopLatitude(j);
-                onRouteStopsLon(end+1) = stopLongitude(j);
+n = length(stopLat);
+
+halfStopLat = interp1(1:n,stopLat,1:0.25:n);
+halfStopLon = interp1(1:n,stopLon,1:0.25:n);
+
+
+onRouteStopsLat = zeros(length(stopLatitude));
+onRouteStopsLon = zeros(length(stopLatitude));
+stopCount = 0;
+
+if gendetailedmap
+    for i = 1:numel(stopLatitude)
+        for j = 1:numel(halfStopLat)
+            if deg2km(distance(stopLatitude(i), stopLongitude(i), halfStopLat(j), halfStopLon(j)), "earth") < 0.128 * maxStopDistance
+                stopCount = stopCount + 1;
+                onRouteStopsLat(stopCount) = stopLatitude(i);
+                onRouteStopsLon(stopCount) = stopLongitude(i);
+                break
             end
         end
     end
 end
 
-display(onRouteStopsLon)
-
-
+onRouteStopsLat = nonzeros(onRouteStopsLat);
+onRouteStopsLon = nonzeros(onRouteStopsLon);
 
 % ARROW PARAMS
 
@@ -212,8 +236,11 @@ for k = arrowLocations
 end
 % ------------ %
 
-geoscatter(stopLat,stopLon,"filled","red")
-geoscatter(stopLatitude,stopLongitude,"*","green")
+geoscatter(stopLat,stopLon,"filled","blue")
+if gendetailedmap
+    geoscatter(onRouteStopsLat,onRouteStopsLon,"*","green")
+end
+
 geobasemap streets
 title("My data points")
 legend
