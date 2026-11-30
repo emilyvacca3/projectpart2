@@ -97,7 +97,6 @@ display(onRouteStopsLon)
 
 arrowLocations = [];
 arrowStep = 100; % how often do we plot arrows
-
 arrowLocations = 1:arrowStep:height(data)-1;
 
 %%% 
@@ -201,7 +200,13 @@ for k = arrowLocations
     % so if a bus was fast or slow in that timestamp it's still the same
     % length
 
-    plot_arrow_geoplot(a,b,'Color','r','LineWidth',2,'HandleVisibility', 'off') 
+
+    % plot_arrow_geoplot(a,b,'Color','r','LineWidth',2,'HandleVisibility', 'off') 
+
+    m = (a + b)/2;   % midpoint
+    geoplot([a(1) m(1)], [a(2) m(2)], 'r-', 'LineWidth', 2, 'HandleVisibility', 'off') % red = start
+    geoplot([m(1) b(1)], [m(2) b(2)], 'b-', 'LineWidth', 2, 'HandleVisibility', 'off') % blue = end
+
     % handlevisibility off does not display them inside the legend and
     % actually plots all arrows
 end
