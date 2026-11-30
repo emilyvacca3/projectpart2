@@ -5,7 +5,7 @@
 \usepackage{graphicx}
 \usepackage{geometry}
 \usepackage{hyperref}
-
+\usepackage{amssymb}
 \geometry{margin=2.5cm}
 \hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue}
 
@@ -28,18 +28,17 @@ The subquestions are;
     \begin{itemize}
         \item The bus's aerodynamic drag coefficient
         \item The bus's rolling resistance coefficient
-        \item The bus's motor efficiency
-        \item The bus's battery capacity
-        \item The bus's payload
-        \item The bus's speed
-        \item The bus's acceleration
-        \item The bus's deceleration
-        \item The bus's route
-        \item The bus's elevation profile
-        \item The bus's weather conditions
+        \item The bus's motor efficiency 
+        \item The bus's battery capacity $\checkmark$
+        \item The bus's payload $\checkmark$
+        \item The bus's speed $\checkmark$
+        \item The bus's acceleration 
+        \item The bus's deceleration 
+        \item The bus's route $\checkmark$
+        \item The bus's weather conditions $\checkmark$
     \end{itemize} \\
     To investigate what is known and unknown, we first look at the initial provided data. In the initial data, the payload of the passengers is explicitly provided. The wind speed and the wind direction in reference to the bus's direction. To find further conditions we use the specs of the bus from LECTURA Specs. The bus's weight without passengers is 
-    29,000 kg. The engine is 1DB2022 with max power of 240 kW. The total battery packs energy level is 310 kWh.
+    29,000 kg. The engine is 1DB2022 with max power of 240 kW. The total battery packs' max energy level is 310 kWh. The rated power at 1500 rpm is 210 kW. This can help us find the bus's motor efficiency. 
 \begin{quote}
 what are the minimum significant values we can use to calculate the aerodynamic drag coefficient and rolling resistance coefficient without losing noticeable accuracy? \\
 \end{quote}
