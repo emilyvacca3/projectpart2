@@ -91,10 +91,18 @@ end
 
 display(onRouteStopsLon)
 
+
+
+% ARROW PARAMS
+
 arrowLocations = [];
-arrowStep = 600;
+arrowStep = 100; % how often do we plot arrows
 
 arrowLocations = 1:arrowStep:height(data)-1;
+
+%%% 
+
+% PLOT ARROW
 
 function plot_arrow_geoplot(begin_point,end_point,varargin) % source: [1] 
 
@@ -153,12 +161,52 @@ geoplot([begin_point(1) end_point(1)],[begin_point(2) end_point(2)],... % line
 
 end
 
-pointa = [latitude(1) longitude(1)]
-pointb = [latitude(6000) longitude(6000)]
-plot_arrow_geoplot(pointa,pointb,'color','r',"LineWidth",3)
-hold on 
+% -------
+
+% init map
+
 geoplot(latitude,longitude,"k-","LineWidth",2,"DisplayName","Bus route")
 hold on 
+
+%
+
+
+% PLOT ROUTE DIRECTION %
+tLength = 20;
+arrowLenM= 50; % length of arrows in meters
+minMoveM = 20; % minimum move distance to be counted as an arrow in meters
+
+arrowLen = arrowLenM/111000;
+minMove = minMoveM/111000;
+
+k = arrowLocations(arrowLocations + tLength <= height(data));
+lenM = hypot(latitude(k+tLength)-latitude(k), ...
+    (longitude(k+tLength)-longitude(k)).*cosd(latitude(k))) * 111000;
+disp(sort(lenM)')
+
+for k = arrowLocations
+    if k + tLength > height(data) % if out of bounds
+        break
+    end
+    a = [latitude(k) longitude(k)];
+    b = [latitude(k+tLength) longitude(k+tLength)];
+    d = b - a; % distance
+    if norm(d) < minMove % if around the non moving threshold
+        continue
+    end
+
+    b = a + arrowLen * d / norm(d); 
+
+    % d*norm(d) gives a scaled distance to be consistent
+    % so if a bus was fast or slow in that timestamp it's still the same
+    % length
+
+    plot_arrow_geoplot(a,b,'Color','r','LineWidth',2,'HandleVisibility', 'off') 
+    % handlevisibility off does not display them inside the legend and
+    % actually plots all arrows
+end
+% ------------ %
+
 geoscatter(stopLat,stopLon,"filled","red")
 geoscatter(stopLatitude,stopLongitude,"*","green")
 geobasemap streets
