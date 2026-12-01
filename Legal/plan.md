@@ -1,5 +1,9 @@
 #### Week 2
 
+Fine-tune bus stop finder by identifying if the largest distance is 2\*next largest distance, then based set a point between the 2 points with the largest stop distance, then set the distance to either 0.5 \*max distance if maxDistance > nextDistance else nextDistance
+
+Add a "Turn" identifier. Identify when the bus slows down and speeds up in a different direction.
+
 > Casper
 
 - Create a bus stop mapping, including: v/
