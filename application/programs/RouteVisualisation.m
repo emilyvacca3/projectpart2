@@ -60,6 +60,7 @@ buslength = busspecs.value(1);
 count = 0;
 stopLat = zeros(dataSize);
 stopLon = zeros(dataSize);
+stopDistances = zeros(dataSize);
 maxStopDistance = 0;
 stopDistance = 0;
 
@@ -78,10 +79,9 @@ for i = 1:numel(isStopped)
             stopLat(stopCount) = mean(latitude(idx)); % just take the average from that range while it was stopped
             stopLon(stopCount) = mean(longitude(idx));
             if stopCount > 1
-                stopDistance = deg2km(distance(stopLat(stopCount), stopLon(stopCount), stopLat(stopCount-1), stopLon(stopCount-1)), "earth");
-                if maxStopDistance < stopDistance
-                    maxStopDistance = stopDistance;
-                end
+                stopDistances(stopCount) = deg2km(distance(stopLat(stopCount), stopLon(stopCount), stopLat(stopCount-1), stopLon(stopCount-1)), "earth");
+            else
+                stopDistances(1) = 0.1;
             end
         end
     count = 0;
@@ -90,12 +90,12 @@ end
 
 stopLat = nonzeros(stopLat);
 stopLon = nonzeros(stopLon);
+stopDistances = nonzeros(stopDistances);
 
 n = length(stopLat);
 
 halfStopLat = interp1(1:n,stopLat,1:0.25:n);
 halfStopLon = interp1(1:n,stopLon,1:0.25:n);
-
 
 onRouteStopsLat = zeros(length(stopLatitude));
 onRouteStopsLon = zeros(length(stopLatitude));
@@ -104,7 +104,7 @@ stopCount = 0;
 if gendetailedmap
     for i = 1:numel(stopLatitude)
         for j = 1:numel(halfStopLat)
-            if deg2km(distance(stopLatitude(i), stopLongitude(i), halfStopLat(j), halfStopLon(j)), "earth") < 0.128 * maxStopDistance
+            if deg2km(distance(stopLatitude(i), stopLongitude(i), halfStopLat(j), halfStopLon(j)), "earth") < 0.13 * stopDistances(ceil(j/4))
                 stopCount = stopCount + 1;
                 onRouteStopsLat(stopCount) = stopLatitude(i);
                 onRouteStopsLon(stopCount) = stopLongitude(i);
@@ -225,11 +225,11 @@ for k = arrowLocations
     % length
 
 
-    % plot_arrow_geoplot(a,b,'Color','r','LineWidth',2,'HandleVisibility', 'off') 
+    plot_arrow_geoplot(a,b,'Color','r','LineWidth',2,'HandleVisibility', 'off') 
 
-    m = (a + b)/2;   % midpoint
-    geoplot([a(1) m(1)], [a(2) m(2)], 'r-', 'LineWidth', 2, 'HandleVisibility', 'off') % red = start
-    geoplot([m(1) b(1)], [m(2) b(2)], 'b-', 'LineWidth', 2, 'HandleVisibility', 'off') % blue = end
+    %m = (a + b)/2;   % midpoint
+    %geoplot([a(1) m(1)], [a(2) m(2)], 'r-', 'LineWidth', 2, 'HandleVisibility', 'off') % red = start
+    %geoplot([m(1) b(1)], [m(2) b(2)], 'b-', 'LineWidth', 2, 'HandleVisibility', 'off') % blue = end
 
     % handlevisibility off does not display them inside the legend and
     % actually plots all arrows
