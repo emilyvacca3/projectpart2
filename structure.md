@@ -34,7 +34,7 @@ In any given folder, place everything as follows (mind the (alphabetical) order)
         - Bus stop data grabbed from an API
       - busstopsimple.xlsx
         - A cleaned version of busstops.txt
-      - Citea SLFA - 181 Electric specs.clsx
+      - busspecs.xlsx
         - Bus specs of our bus model.
       - data_project_05.mat
         - A preloaded matlab version for fast imports.
