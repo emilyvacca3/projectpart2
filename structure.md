@@ -44,11 +44,17 @@ In any given folder, place everything as follows (mind the (alphabetical) order)
 
       - Code
       - busstopfinder.m
+
         - A program that finds the bus stops and identifies bus behavoir around it.
       - busstoptxttoxlsx.py
+
         - A cleaner tool that transforms raw API bus stop data to a smaller, more managable xlsx file.
       - RouteVisualisation.m
+
         - The main visualisor for bus the bus route.
+
+        ElevationGraphing.m
+      - Figures for mapping elevation 
     - reports/
 
       - Results and deliverables

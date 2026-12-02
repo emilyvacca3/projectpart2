@@ -3,9 +3,10 @@ clear all; close all; clc
 disp(pwd)
 
 %% Settings
-gendetailedmap = true %do not set to true. Your pc will run forever.
+gendetailedmap = true % do not set to true. Your pc will run forever.
 zeroSpeed = 0.01;
 minStop = 5; % how many seconds a bus should not be moving in order to count as a stop
+
 
 
 function importCache(filename, variableName, fileExtension, refreshFiles)
