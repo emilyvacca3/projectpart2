@@ -36,17 +36,23 @@ importCache("data_project_05", "data")
 % read the height map info
 
 scriptDir = fileparts(mfilename('fullpath'));
-heightFile = fullfile(scriptDir, '..', 'data', 'elevdata', "eindhoven_merged_elevation.tif");
+heightFile = fullfile(scriptDir, '..', 'data', 'elevdata', "eindhoven_merged.tif");
 [Z, R] = readgeoraster(heightFile, "OutputType", "single");
 
 %
-
 
 % dataSize = round(height(data) / minStop);
 latitude = data.gps_0;
 longitude = data.gps_1;
 
+% convert heightmap info to a readable format for coordinates
 
+Z(Z == -9999) = NaN;   
+proj = projcrs(28992);
+[xRD, yRD] = projfwd(proj, latitude, longitude);   
+
+
+%
 
 function plot3DGraph(latitude,longitude,options)
 % plot3D graph plots a graph with the GPS coordinates with height being z
