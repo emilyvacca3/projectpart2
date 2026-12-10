@@ -29,7 +29,17 @@ In any given folder, place everything as follows (mind the (alphabetical) order)
   - application/
     - Group Product
     - data/
-
+      - Project data
+        - elevdata/
+          - elevation data files of eindhoven
+          - eindhoven_elevation_map.tif
+            - Loose/incomplete version of eindhoven elevation.
+          - eindhoven_elevation_map.tif.aux.xml
+            - dependancy for .tif
+          - eindhoven_merged.tif
+            - hightmap of all (relevant parts of) eindhoven
+          - eindhoven_merged.tif.aux.xml
+            - Dependancy for .tif
       - busstops.txt
         - Bus stop data grabbed from an API
       - busstopsimple.xlsx
@@ -41,20 +51,15 @@ In any given folder, place everything as follows (mind the (alphabetical) order)
       - data_project_05.xlsx
         - Main bus data per second.[s]()
     - programs/
-
       - Code
       - busstopfinder.m
-
         - A program that finds the bus stops and identifies bus behavoir around it.
       - busstoptxttoxlsx.py
-
         - A cleaner tool that transforms raw API bus stop data to a smaller, more managable xlsx file.
       - RouteVisualisation.m
-
         - The main visualisor for bus the bus route.
-
-        ElevationGraphing.m
-      - Figures for mapping elevation 
+      - ElevationGraphing.m
+        - Visualiations of the bus route and eindhoven in 3d.
     - reports/
 
       - Results and deliverables

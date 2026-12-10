@@ -1,3 +1,5 @@
+%% Imports
+% Bus Data
 clear; close all; clc
 
 function importCache(filename, variableName, fileExtension, refreshFiles)
@@ -33,40 +35,23 @@ end
 
 importCache("data_project_05", "data")
 
-% read the height map info
-
-scriptDir = fileparts(mfilename('fullpath'));
-heightFile = fullfile(scriptDir, '..', 'data', 'elevdata', "eindhoven_merged.tif");
-[Z, R] = readgeoraster(heightFile, "OutputType", "single");
-
-%
-
 % dataSize = round(height(data) / minStop);
 latitude = data.gps_0;
 longitude = data.gps_1;
 
-% convert heightmap info to a readable format for coordinates
+% Hightmap Data
+% read the height map info
+scriptDir = fileparts(mfilename('fullpath'));
+heightFile = fullfile(scriptDir, '..', 'data', 'elevdata', "eindhoven_merged.tif");
+[Z, R] = readgeoraster(heightFile, "OutputType", "single");
 
+% convert heightmap info to a readable format for coordinates
 Z(Z == -9999) = NaN;   
 Z(Z == 0) = NaN;   
 % there was an issue where 0 is not treated as like no data value and the
 % plot looks ugly otherwise
 
-proj = projcrs(28992);
-[xRD, yRD] = projfwd(proj, latitude, longitude);   
-
-% meters > row/col in Z
-[row, col] = worldToDiscrete(R, xRD, yRD);
-
-% row/col > one height per GPS point
-inside = ~isnan(row) & ~isnan(col);
-heightRoute = NaN(size(row));           % default: no height
-heightRoute(inside) = Z(sub2ind(size(Z), row(inside), col(inside)));
-
-% I think there's a better way to do this I'll check later
-
-%
-
+%% Bus Hightmapping
 function plot3DGraph(latitude,longitude,options)
 % plot3D graph plots a graph with the GPS coordinates with height being z
 % plotRoute3D(lat, lon, Height=h)  Height is the actual height
@@ -74,13 +59,10 @@ arguments
     latitude double
     longitude double
     options.Height double = []
-    options.Units string {mustBeMember(options.Units, ["m","deg"])}   = "m"
+    options.Units string {mustBeMember(options.Units, ["m","deg"])} = "m"
     % has to be either meters or degrees 
     options.Title string ="GPS route"
 end
-
-
-
 
 height = options.Height;
 
@@ -117,5 +99,31 @@ title(options.Title)
 view(3)
 end
 
+proj = projcrs(28992);
+[xRD, yRD] = projfwd(proj, latitude, longitude);   
+
+% meters > row/col in Z
+[row, col] = worldToDiscrete(R, xRD, yRD);
+
+% row/col > one height per GPS point
+inside = ~isnan(row) & ~isnan(col);
+heightRoute = NaN(size(row));           % default: no height
+heightRoute(inside) = Z(sub2ind(size(Z), row(inside), col(inside)));
+
+% I think there's a better way to do this I'll check later
+
+%% Eindhoven Hightmapping
+function plotEindhoven(X, Y, Z)
+    surf(X,Y,Z,EdgeColor="none")
+    demcmap(Z)
+end
+
+[X,Y] = worldGrid(R);
+
+
+%% Final Plotting
+
 plot3DGraph(data.gps_0, data.gps_1, Units = "deg", Height = heightRoute)
+%plotEindhoven(X,Y,Z)
+
 % Units = "deg" or "m"
