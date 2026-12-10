@@ -102,17 +102,49 @@ end
 proj = projcrs(28992);
 [xRD, yRD] = projfwd(proj, latitude, longitude);   
 
-% meters > row/col in Z
-[row, col] = worldToDiscrete(R, xRD, yRD);
+heightRoute = mapinterp(Z,R,xRD,yRD,"linear");
 
-% row/col > one height per GPS point
-inside = ~isnan(row) & ~isnan(col);
-heightRoute = NaN(size(row));           % default: no height
-heightRoute(inside) = Z(sub2ind(size(Z), row(inside), col(inside)));
+%% CLEAN DATA
 
-% I think there's a better way to do this I'll check later
+%-----------------------------------------%
+checkSize = 30 % window length in meters along the route (15 m on each side of a point)
+d = [0; cumsum(sqrt(diff(xRD).^2 + diff(yRD).^2))];  
+% cumulative distance driven (m)
+%-----------------------------------------%
 
-%% Eindhoven Hightmapping
+[d, keep] = unique(d, "stable"); 
+% remove points where the bus stood still (duplicate distance);
+% keep = indices of the points kept
+
+heightKept = heightRoute(keep);
+% keep only the same height values as the ones that were not removed so
+% matrix size matches 
+
+heightClean = filloutliers(heightKept, "linear", "movmedian", checkSize, "SamplePoints", d);
+heightClean = fillmissing(heightClean, "linear", "SamplePoints", d);
+
+
+%%  SLOPE CHECKING (AI GENERATED)
+
+maxSlope = 0.10;
+
+dU = (0:5:d(end))';                                   % even 5 m grid
+hU = interp1(d, heightClean, dU);
+
+bad = [abs(diff(hU) / 5) > maxSlope; false];     
+bad = movmax(double(bad), 31) > 0; 
+
+hU(bad) = NaN;
+hU = fillmissing(hU, "linear", "SamplePoints", dU);
+heightClean = interp1(dU, hU, d, "linear", "extrap");
+
+
+%%
+
+heightClean = smoothdata(heightClean, "gaussian", 50, "SamplePoints", d); %3rd argument is smoothing window
+
+
+%% Eindhoven Heightmapping
 function plotEindhoven(X, Y, Z)
     surf(X,Y,Z,EdgeColor="none")
     demcmap(Z)
@@ -120,10 +152,25 @@ end
 
 [X,Y] = worldGrid(R);
 
-
 %% Final Plotting
 
-plot3DGraph(data.gps_0, data.gps_1, Units = "deg", Height = heightRoute)
-%plotEindhoven(X,Y,Z)
+plot3DGraph(latitude(keep), longitude(keep), Units = "deg", Height = heightClean)
+% plotEindhoven(X,Y,Z)
+
+ax = gca; ax.ClippingStyle = "rectangle"; % makes it so terrain doesn't disappear when zooming in
+
+% FIND COORDINATES OF POINT AT X METERS IN THE ROUTE
+%[~, i] = min(abs(d - 350));             % d - meters in the route
+% [latitude(keep(i)), longitude(keep(i))]  % paste output in google maps
 
 % Units = "deg" or "m"
+
+%% PLOT SMALL SEGMENT OF ROUTE IN 2D 
+figure
+plot(d, heightKept, "r")      % raw
+hold on
+plot(d, heightClean, "b")     % cleaned
+hold off
+legend("raw", "cleaned")
+xlim([0 5000])
+%%
