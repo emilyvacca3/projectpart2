@@ -48,9 +48,22 @@ longitude = data.gps_1;
 % convert heightmap info to a readable format for coordinates
 
 Z(Z == -9999) = NaN;   
+Z(Z == 0) = NaN;   
+% there was an issue where 0 is not treated as like no data value and the
+% plot looks ugly otherwise
+
 proj = projcrs(28992);
 [xRD, yRD] = projfwd(proj, latitude, longitude);   
 
+% meters > row/col in Z
+[row, col] = worldToDiscrete(R, xRD, yRD);
+
+% row/col > one height per GPS point
+inside = ~isnan(row) & ~isnan(col);
+heightRoute = NaN(size(row));           % default: no height
+heightRoute(inside) = Z(sub2ind(size(Z), row(inside), col(inside)));
+
+% I think there's a better way to do this I'll check later
 
 %
 
@@ -94,9 +107,8 @@ else
 end
 
 figure
-plot3(x, y, height, 'k-', 'LineWidth', 1)
-hold on
-scatter3(x, y, height, 12, height, 'filled') % colour = height
+
+patch(x,y,height,height, 'FaceColor', 'none', 'EdgeColor', 'interp', 'LineWidth', 1)
 hold off
 grid on
 xlabel(xLabel); ylabel(yLabel); zlabel("Height (m)")
@@ -105,5 +117,5 @@ title(options.Title)
 view(3)
 end
 
-plot3DGraph(data.gps_0, data.gps_1, Units = "deg")
+plot3DGraph(data.gps_0, data.gps_1, Units = "deg", Height = heightRoute)
 % Units = "deg" or "m"
