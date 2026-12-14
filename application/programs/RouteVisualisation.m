@@ -7,40 +7,6 @@ gendetailedmap = true % do not set to true. Your pc will run forever.
 zeroSpeed = 0.01;
 minStop = 5; % how many seconds a bus should not be moving in order to count as a stop
 
-
-
-function importCache(filename, variableName, fileExtension, refreshFiles)
-
-arguments
-    filename
-    variableName
-    fileExtension = ".xlsx"
-    refreshFiles = false
-end
-
-scriptDir  = fileparts(mfilename('fullpath'));
-dataFolder = fullfile(scriptDir, '..', 'data');
-
-if ~isfolder(dataFolder)                  % catches the Temp\Editor_... path
-    dataFolder = fullfile('..', 'data');
-end
-
-matFile  = fullfile(dataFolder, filename + ".mat");
-xlsxFile = fullfile(dataFolder, filename + fileExtension);
-
-if isfile(matFile) && ~refreshFiles
-    data = load(matFile, variableName);
-    assignin("base", variableName, data.(variableName))
-else
-    val = readtable(xlsxFile);
-    assignin('base', variableName, val);
-
-    S.(variableName) = val;
-    save(matFile, '-struct', 'S');
-end 
-end
-
-
 importCache("data_project_05", "data")
 dataSize = round(height(data) / minStop);
 latitude = data.gps_0;
