@@ -1,3 +1,8 @@
+#### Week 4 Idea:
+
+Calculate the loss in accuracy in the form of € (or joules) it costs to charge the error (remember that the error e is the minimum error where we know that | yhat - y | < e, so the error must be greater than the maximum amount we can be wrong. In this case it can be calculated as c_max - c_min)
+
+
 #### Week 3
 
 > Emily
